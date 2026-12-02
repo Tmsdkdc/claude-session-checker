@@ -1,0 +1,39 @@
+# Python / development
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keys*.txt
+*cookie*.txt
+*session*.txt
+
+# Local captures, real results and research bundles are not public source
+research/
+private/
+local/
+captures/
+exports/
+results/
+*.har
+*.log
+*.zip
+*.db
+*.sqlite*
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="local-token" content="__LOCAL_TOKEN__"><meta name="color-scheme" content="dark"><title>SessionKey 批量测试 · 本地工具</title>
+<link rel="stylesheet" href="/style.css"><script type="module" src="/dashboard.js"></script>
+</head><body class="privacy-on" data-mode="check">
+<svg class="svg-defs" aria-hidden="true"><defs>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-5-5 3-3m0 6 3-3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 1 6M20 3v6h-6"/></symbol>
+</defs></svg>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark"><svg class="icon"><use href="#i-key"/></svg></span><span><strong>SessionKey <span id="brand-mode">批量测试</span></strong><small>本地直连 Claude <span class="dot-separator">·</span> 仅使用实际请求结果</small></span></a>
+  <nav class="main-nav" aria-label="工具导航"><a href="/" data-mode-tab="check">会话检测</a><a href="/kycrefresh" data-mode-tab="refresh">KYC 链接</a></nav>
+  <div class="header-actions"><span class="local-indicator"><svg class="icon"><use href="#i-shield"/></svg>仅本机</span><button id="privacy" class="ghost" aria-pressed="true"><svg class="icon"><use href="#i-eye"/></svg><span>隐藏敏感信息</span></button><button id="history" class="ghost"><svg class="icon"><use href="#i-clock"/></svg>本次记录 <span id="history-count" class="tiny-count">0</span></button></div>
+</header>
+<main class="dashboard">
+  <aside class="panel input-panel" aria-labelledby="input-title">
+    <div class="section-header"><h1 id="input-title">数据输入</h1><div class="inline-actions"><button id="clear-input" class="ghost small"><svg class="icon"><use href="#i-trash"/></svg>清空</button><button id="import" class="ghost small"><svg class="icon"><use href="#i-file"/></svg>导入文件</button></div></div>
+    <label class="sr-only" for="batch-title">本批次标题</label><input id="batch-title" type="text" maxlength="70" placeholder="本批次标题（可选）" autocomplete="off"><p class="micro">标题用于区分当前批次，仅保留在本页内存中。</p>
+    <label class="sr-only" for="keys">待检测的 Session Key</label><textarea id="keys" placeholder="粘贴 Session Key，每行一个。支持 Cookie 和包含 Key 的原始记录。" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="parse-summary"></textarea><input id="file" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
+    <details id="advanced" class="advanced"><summary><svg class="icon"><use href="#i-sliders"/></svg>高级解析<span>自动识别 / 指定分隔符</span></summary><div class="advanced-grid"><label>解析模式<select id="parse-mode"><option value="auto">自动识别 Session Key</option><option value="manual">按分隔符提取</option></select></label><label>分隔符<input id="parse-separator" value="----" maxlength="20" aria-label="输入分隔符"></label><label>Key 在第几段<input id="parse-position" type="number" min="1" max="100" value="3"></label><label class="check"><input id="dedup" type="checkbox" checked>自动去重</label></div></details>
+    <div id="parse-summary" class="parse-summary" aria-live="polite"><strong>识别 0 条</strong><span>最多 1,000 条 / 批</span></div>
+    <div id="input-preview" class="input-preview"><span class="muted">输入后显示已识别会话。</span></div>
+    <div id="refresh-target-option" class="portal-options" hidden><label for="refresh-target">刷新目标</label><select id="refresh-target"><option value="subscription">订阅 KYC 链接</option><option value="portal">Portal KYC 独立刷新</option><option value="verification">Portal 通过记录（只读）</option></select><div id="portal-auth-option" hidden><label for="portal-cookie">Portal Cookie（可选，仅单条）</label><input id="portal-cookie" type="password" maxlength="16384" placeholder="留空先使用当前 Session Key" autocomplete="off" spellcheck="false"><p class="micro">仅发送给官方 Portal，不保存或导出。先用当前 Key 初始化 Portal 会话；REST 成功但 RPC 仍拒绝时会分别显示。可临时填写同账户 Portal Cookie 重试。只获取链接，不提交认证或重新发起被拒绝的验证。</p></div></div>
+    <div class="run-options"><label class="check check-option"><input id="include-kyc" type="checkbox" checked>检测订阅与 Portal KYC</label><label class="check check-option"><input id="include-portal-verification" type="checkbox" checked>查询 Portal 通过记录（只读）</label><label class="check check-option"><input id="include-usage" type="checkbox">同时读取用量</label><label id="retry-option" class="check check-option" hidden><input id="extra-retry" type="checkbox" checked>缺少链接时最多补发 4 次</label></div>
+    <div class="run-buttons"><button id="start" class="primary" disabled><svg class="icon"><use href="#i-play"/></svg><span>开始测试</span></button><button id="stop" class="danger" disabled hidden><svg class="icon"><use href="#i-pause"/></svg>停止</button></div>
+    <p id="scope-note" class="input-note"><svg class="icon"><use href="#i-shield"/></svg><span>Key 仅发送给 Claude。未知检查保留未知，不代表已通过认证。</span></p>
+    <div class="connection"><span id="connection-dot" class="connection-dot"></span><span id="connection-label">正在连接本地服务</span><span id="connection-limit"></span></div>
+  </aside>
+  <section class="results-area" aria-label="检测工作台">
+    <div id="stats" class="stats" aria-label="检测统计"></div>
+    <div class="summary-line"><span>有效会话构成</span><div id="plan-summary"><span class="muted">等待检测结果</span></div><span id="current-title"></span></div>
+    <div class="progress-section"><div class="progress-label"><span id="progress-label">进度</span><span id="progress-count">0 / 0（0%）</span></div><div id="progress-track" class="progress-track" role="progressbar" aria-label="检测进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="progress-bottom"><span id="elapsed">尚未开始</span><div class="resume-actions"><button id="resume" class="ghost small" hidden>继续待测</button><button id="retry-errors" class="ghost small" hidden>重试错误</button></div></div></div>
+    <p id="notice" class="notice" role="status" aria-live="polite">准备就绪。输入会话后发起实际检测请求。</p>
+    <div class="toolbar"><div id="filters" class="filters" aria-label="按状态筛选"></div><label class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" aria-label="搜索检测结果" placeholder="搜索邮箱 / Key / 套餐 / KYC / 原因"></label><select id="sort" aria-label="结果排序"><option value="index">默认顺序</option><option value="status">按状态</option><option value="plan">按套餐</option><option value="age">按组织年龄</option><option value="latency">按耗时</option></select><button id="copy-visible" class="secondary small" disabled><svg class="icon"><use href="#i-copy"/></svg><span>复制 Key</span></button><button id="capture" class="secondary small" disabled><svg class="icon"><use href="#i-camera"/></svg>截图</button><button id="open-export" class="accent small"><svg class="icon"><use href="#i-file"/></svg>导出</button></div>
+    <div class="panel table-panel"><div id="empty" class="empty"><div class="empty-symbol"><svg class="icon"><use href="#i-key"/></svg></div><h2>等待第一次检测</h2><p>实时结果会显示在这里，输入的 Key 不会保存到磁盘。</p><div class="empty-tags"><span>实际请求</span><span>流式结果</span><span>本机处理</span></div></div><div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th class="select-cell"><input id="select-all" type="checkbox" aria-label="选择当前可见记录"></th><th class="expand-cell"></th><th>#</th><th>状态</th><th>邮箱</th><th>套餐</th><th>订阅 KYC</th><th>Portal 限制</th><th>Portal 通过记录</th><th>组织年龄</th><th>Session Key</th><th>耗时</th></tr></thead><tbody id="rows"></tbody></table></div><div id="table-footer" class="table-footer" hidden><span id="visible-count">显示 0 条</span><span id="selected-count">未选中记录</span><button id="clear-selection" class="ghost small">取消选择</button></div></div>
+    <details id="export-panel" class="panel export-panel" open><summary class="export-summary"><span>复制 / 导出</span><span id="export-count">0 条可导出</span></summary><div class="export-content">
+      <div class="export-presets"><span class="label">快捷预设</span><button data-preset="keys" class="preset green">存活 Key</button><button data-preset="raw" class="preset blue">整行原文</button><button data-preset="org" class="preset purple">原始行 + 组织 ID</button><button data-preset="links" class="preset">验证链接</button></div>
+      <div class="export-scope"><span class="label">范围</span><div id="export-statuses" class="check-row"></div><label class="check"><input id="selected-only" type="checkbox">仅已选中记录</label></div>
+      <label class="search-box export-search"><svg class="icon"><use href="#i-search"/></svg><input id="export-search" type="search" placeholder="导出关键词筛选（邮箱 / Key / 套餐 / KYC / 原因）" aria-label="筛选导出内容"></label>
+      <div class="fields-header"><span class="label">字段 <small>勾选字段，可调整顺序</small></span><label class="check secret-option"><input id="export-secrets" type="checkbox">导出完整凭据（Key / 原始行）</label></div><div id="export-fields" class="export-fields"></div>
+      <div class="export-format"><label>分隔符<select id="delimiter"><option value="----">----</option><option value=",">逗号 CSV</option><option value="tab">Tab</option><option value="space">空格</option><option value="custom">自定义</option></select></label><input id="custom-delimiter" value=" | " maxlength="20" aria-label="自定义导出分隔符" hidden><label class="check"><input id="csv-quote" type="checkbox" checked>引号转义</label><label class="check"><input id="export-heading" type="checkbox">包含表头</label><label class="check"><input id="split-export" type="checkbox">拆分 ZIP</label><label id="split-label" hidden>每份条数<input id="split-size" type="number" min="1" max="1000" value="500"></label></div>
+      <div class="preview-header"><span class="label">预览 <span id="preview-count">0 条</span></span><span>隐藏模式下预览始终脱敏</span></div><pre id="export-preview" class="export-preview">检测完成后，可在这里预览当前导出内容。</pre>
+      <div class="export-bottom"><span id="export-tip">默认隐藏完整 Key 与原始行。</span><div><button id="copy-export" class="secondary" disabled><svg class="icon"><use href="#i-copy"/></svg>复制内容</button><button id="download-text" class="accent" disabled>下载文本</button><button id="download-json" class="secondary" disabled>下载 JSON</button></div></div>
+    </div></details>
+    <footer><span>LOCAL WORKSPACE <span class="dot-separator">·</span> 只显示上游实际返回的数据</span><span>版本 2.3</span></footer>
+  </section>
+</main>
+<dialog id="history-dialog" class="dialog"><div class="dialog-header"><div><h2>本次记录</h2><p>仅保留当前页面的批次，刷新或关闭后清除。</p></div><button id="close-history" class="secondary small">关闭</button></div><div id="history-list" class="history-list"></div><button id="clear-history" class="ghost">清空本次记录</button></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>
